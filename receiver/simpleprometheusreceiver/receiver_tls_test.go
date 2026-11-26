@@ -341,8 +341,15 @@ func TestTLSSettingsAreClassified(t *testing.T) {
 		"tpm":                            "warned",
 		// Prometheus re-reads changed certificate, key and CA files itself.
 		"reload_interval": "covered by prometheus",
+		"ca_file_reload":  "covered by prometheus",
 		// Selects between an http and an https scrape.
 		"insecure": "controls scheme",
+	}
+
+	// Keys classified ahead of the configtls release that adds them. Drop an
+	// entry once this module depends on that release.
+	notYetInConfigtls := []string{
+		"ca_file_reload", // open-telemetry/opentelemetry-collector#16319
 	}
 
 	keys := configKeys(reflect.TypeFor[configtls.ClientConfig]())
@@ -353,7 +360,7 @@ func TestTLSSettingsAreClassified(t *testing.T) {
 		}
 	}
 	for key := range handled {
-		if !slices.Contains(keys, key) {
+		if !slices.Contains(keys, key) && !slices.Contains(notYetInConfigtls, key) {
 			t.Errorf("tls key %q is listed here but configtls.ClientConfig no longer has it", key)
 		}
 	}
